@@ -1,0 +1,513 @@
+/* ============================================================================
+   AI Gateway · Material Design 3 (Material You) 主题
+   ----------------------------------------------------------------------------
+   在 kd-design-system.css / app.css 之后加载，只做「令牌重映射 + 组件外观」：
+   - 颜色：M3 基线紫色调色板（暗色优先，亮色同样覆盖），通过覆盖 --kd-* 令牌
+     让 app.css 里所有 var(--brand/--text/--plate/...) 自动跟随；
+   - 形状：卡片 20px、对话框 28px、按钮/导航项全圆角药丸、芯片 8px；
+   - 状态层：hover 8% / pressed 14%（M3 state layer），不用阴影堆叠；
+   - 排版：系统字体栈（离线可用），标题字重与字距按 M3 type scale 收紧；
+   - 动效：140ms 标准缓动。
+   本文件不依赖任何网络资源。
+   ============================================================================ */
+
+/* ----------------------------------------------------------------- 令牌：亮色 */
+:root, html[data-kd-theme="light"] {
+  /* M3 基线亮色 */
+  --md-primary: #6750A4;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #EADDFF;
+  --md-on-primary-container: #21005D;
+  --md-secondary: #625B71;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #E8DEF8;
+  --md-on-secondary-container: #1D192B;
+  --md-tertiary-container: #FFD8E4;
+  --md-on-tertiary-container: #31111D;
+  --md-surface: #FEF7FF;
+  --md-on-surface: #1D1B20;
+  --md-surface-variant: #E7E0EC;
+  --md-on-surface-variant: #49454F;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #F7F2FA;
+  --md-surface-container: #F3EDF7;
+  --md-surface-container-high: #ECE6F0;
+  --md-surface-container-highest: #E6E0E9;
+  --md-outline: #79747E;
+  --md-outline-variant: #CAC4D0;
+  --md-outline-weak: rgba(121, 116, 126, 0.22);
+  --md-error: #B3261E;
+  --md-on-error: #FFFFFF;
+  --md-error-container: #F9DEDC;
+  --md-on-error-container: #410E0B;
+  --md-inverse-surface: #322F35;
+  --md-inverse-on-surface: #F5EFF7;
+  --md-scrim: rgba(20, 18, 24, 0.42);
+  --md-state-hover: rgba(103, 80, 164, 0.08);
+  --md-state-press: rgba(103, 80, 164, 0.14);
+
+  /* 语义色（亮色，tonal container 风格） */
+  --md-ok: #2E6B1F;
+  --md-ok-container: rgba(65, 143, 31, 0.14);
+  --md-warn: #9A4A0E;
+  --md-warn-container: rgba(226, 101, 26, 0.14);
+  --md-err-container: var(--md-error-container);
+  --md-gold: #8A5B06;
+  --md-gold-container: rgba(192, 138, 46, 0.16);
+
+  /* 映射到 app.css 使用的 KD 令牌 */
+  --kd-color-public-normal: var(--md-primary);
+  --kd-color-public-hover: #7965B5;
+  --kd-color-public-pressed: #57428F;
+  --kd-color-public-light: var(--md-primary-container);
+  --kd-color-text-primary: var(--md-on-surface);
+  --kd-color-text-secondary: var(--md-on-surface-variant);
+  --kd-color-text-tertiary: rgba(73, 69, 79, 0.62);
+  --kd-color-background-top: var(--md-surface-container-low);
+  --kd-color-background-middle: var(--md-surface-container-lowest);
+  --kd-color-background-bottom: var(--md-surface-container);
+  --kd-color-background-group: var(--md-surface-container);
+  --kd-color-background-plate: var(--md-surface-container);
+  --kd-color-background-base: var(--md-surface-container-low);
+  --kd-color-background-frame: #E6E0E9;
+  --kd-color-line-light: rgba(121, 116, 126, 0.14);
+  --kd-color-line-regular: rgba(121, 116, 126, 0.26);
+  --kd-color-line-medium: rgba(121, 116, 126, 0.42);
+  --kd-color-state-hover: var(--md-state-hover);
+  --kd-color-state-pressed: var(--md-state-press);
+  --kd-color-success-normal: var(--md-ok);
+  --kd-color-success-light: var(--md-ok-container);
+  --kd-color-error-normal: var(--md-error);
+  --kd-color-error-light: var(--md-error-container);
+  --kd-color-warning-normal: var(--md-warn);
+  --kd-color-warning-light: var(--md-warn-container);
+  --kd-color-info-normal: var(--md-primary);
+  --kd-color-info-light: var(--md-primary-container);
+  --kd-focus-ring: 0 0 0 3px rgba(103, 80, 164, 0.28);
+  --kd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --kd-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.10), 0 6px 16px rgba(0, 0, 0, 0.08);
+  --kd-shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --kd-font-family: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ----------------------------------------------------------------- 令牌：暗色 */
+html[data-kd-theme="dark"] {
+  --md-primary: #D0BCFF;
+  --md-on-primary: #381E72;
+  --md-primary-container: #4F378B;
+  --md-on-primary-container: #EADDFF;
+  --md-secondary: #CCC2DC;
+  --md-on-secondary: #332D41;
+  --md-secondary-container: #4A4458;
+  --md-on-secondary-container: #E8DEF8;
+  --md-tertiary-container: #633B48;
+  --md-on-tertiary-container: #FFD8E4;
+  --md-surface: #141218;
+  --md-on-surface: #E6E0E9;
+  --md-surface-variant: #49454F;
+  --md-on-surface-variant: #CAC4D0;
+  --md-surface-container-lowest: #0F0D13;
+  --md-surface-container-low: #1D1B20;
+  --md-surface-container: #211F26;
+  --md-surface-container-high: #2B2930;
+  --md-surface-container-highest: #36343B;
+  --md-outline: #938F99;
+  --md-outline-variant: #49454F;
+  --md-outline-weak: rgba(147, 143, 153, 0.24);
+  --md-error: #F2B8B5;
+  --md-on-error: #601410;
+  --md-error-container: #8C1D18;
+  --md-on-error-container: #F9DEDC;
+  --md-inverse-surface: #E6E0E9;
+  --md-inverse-on-surface: #322F35;
+  --md-scrim: rgba(0, 0, 0, 0.62);
+  --md-state-hover: rgba(230, 224, 233, 0.08);
+  --md-state-press: rgba(230, 224, 233, 0.14);
+
+  --md-ok: #A6D48B;
+  --md-ok-container: rgba(166, 212, 139, 0.16);
+  --md-warn: #FFB77C;
+  --md-warn-container: rgba(255, 183, 124, 0.16);
+  --md-gold: #F2CC7A;
+  --md-gold-container: rgba(242, 204, 122, 0.16);
+
+  --kd-color-public-normal: var(--md-primary);
+  --kd-color-public-hover: #E0D4FF;
+  --kd-color-public-pressed: #BFA8FF;
+  --kd-color-public-light: rgba(208, 188, 255, 0.16);
+  --kd-color-text-primary: var(--md-on-surface);
+  --kd-color-text-secondary: var(--md-on-surface-variant);
+  --kd-color-text-tertiary: rgba(202, 196, 208, 0.60);
+  --kd-color-background-top: var(--md-surface-container-low);
+  --kd-color-background-middle: var(--md-surface-container);
+  --kd-color-background-bottom: var(--md-surface-container-low);
+  --kd-color-background-group: var(--md-surface-container);
+  --kd-color-background-plate: var(--md-surface);
+  --kd-color-background-base: var(--md-surface);
+  --kd-color-background-frame: #0F0D13;
+  --kd-color-line-light: rgba(202, 196, 208, 0.10);
+  --kd-color-line-regular: rgba(202, 196, 208, 0.18);
+  --kd-color-line-medium: rgba(202, 196, 208, 0.32);
+  --kd-color-state-hover: var(--md-state-hover);
+  --kd-color-state-pressed: var(--md-state-press);
+  --kd-color-success-normal: var(--md-ok);
+  --kd-color-success-light: var(--md-ok-container);
+  --kd-color-error-normal: #FFB4AB;
+  --kd-color-error-light: rgba(242, 184, 181, 0.16);
+  --kd-color-warning-normal: var(--md-warn);
+  --kd-color-warning-light: var(--md-warn-container);
+  --kd-color-info-normal: var(--md-primary);
+  --kd-color-info-light: rgba(208, 188, 255, 0.16);
+  --kd-focus-ring: 0 0 0 3px rgba(208, 188, 255, 0.30);
+  --kd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --kd-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.40), 0 8px 20px rgba(0, 0, 0, 0.28);
+  --kd-shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* app.css 里直接定义的语义变量（--gold / --radius 等）按主题重设 */
+:root {
+  --radius: 20px;
+  --gold: var(--md-gold);
+  --gold-bg: var(--md-gold-container);
+  --ok: var(--md-ok);
+  --ok-bg: var(--md-ok-container);
+  --err: #B3261E;
+  --err-bg: var(--md-error-container);
+  --warn: var(--md-warn);
+  --warn-bg: var(--md-warn-container);
+  --brand-light: var(--kd-color-public-light);
+}
+html[data-kd-theme="dark"] {
+  --err: #FFB4AB;
+  --err-bg: rgba(242, 184, 181, 0.16);
+}
+
+/* ----------------------------------------------------------------- 基础 */
+html, body {
+  font-family: var(--kd-font-family);
+  font-size: 13.5px;
+  color: var(--md-on-surface);
+  background: var(--md-surface);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(208, 188, 255, 0.35); }
+html[data-kd-theme="light"] ::selection { background: rgba(103, 80, 164, 0.24); }
+
+.page-body { padding: 0 20px 22px; gap: 14px; }
+/* 关键：.card 用了 overflow:hidden 做圆角裁切后，flex 子项的自动最小高度会变成 0，
+   page-body 这一列 flex 容器会把超高的卡片（供应商表、引导条）压扁。
+   固定 flex-shrink:0，让每张卡片保持内容高度、整页滚动。 */
+.page-body > * { flex-shrink: 0; }
+.page-body::-webkit-scrollbar, .sidebar::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar, .log-box::-webkit-scrollbar { width: 10px; height: 10px; }
+.page-body::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb, .log-box::-webkit-scrollbar-thumb {
+  background: var(--md-outline); border-radius: 999px; border: 3px solid transparent; background-clip: content-box;
+}
+
+/* 键盘可达性：M3 的 focus 指示只用主色描边，不抢视觉 */
+.nav-item:focus-visible, .btn:focus-visible, .mini-btn:focus-visible, .log-tab:focus-visible {
+  outline: 2px solid var(--md-primary); outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------- 导航抽屉 */
+.shell { background: var(--md-surface); }
+.sidebar {
+  width: 184px; flex: 0 0 184px;
+  background: var(--md-surface);
+  border-right: 1px solid var(--md-outline-weak);
+  padding: 10px 10px 8px;
+}
+.nav-scroll { padding-right: 2px; }
+.nav-group { padding: 2px 0 6px; }
+.nav-group-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+  color: var(--md-primary);
+  padding: 12px 14px 6px; text-transform: none;
+}
+.nav-item {
+  height: 38px; margin: 2px 0; padding: 0 14px;
+  gap: 11px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.1px;
+  color: var(--md-on-surface-variant);
+  transition: background 140ms cubic-bezier(.2, 0, 0, 1), color 140ms;
+}
+.nav-item svg { width: 17px; height: 17px; flex: 0 0 17px; opacity: 0.9; }
+.nav-item:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.nav-item:active { background: var(--md-state-press); }
+.nav-item.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+.sidebar-foot {
+  margin: 6px 0 2px; padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--md-surface-container);
+  border: 1px solid transparent;
+}
+.base-url { font-size: 11px; line-height: 1.5; color: var(--md-primary); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.base-url-hint { font-size: 10.5px; color: var(--md-on-surface-variant); }
+
+/* ----------------------------------------------------------------- 页头 */
+.page-head { padding: 8px 4px 0; }
+.page-head h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.1px; color: var(--md-on-surface); }
+.page-head p { margin-top: 4px; font-size: 12.5px; color: var(--md-on-surface-variant); }
+.page-head-actions { gap: 10px; }
+
+/* ----------------------------------------------------------------- 卡片 */
+.card {
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-weak);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: border-color 140ms;
+}
+.card-head { padding: 14px 18px 8px; }
+.card-head h3 { font-size: 14px; font-weight: 650; letter-spacing: 0.1px; color: var(--md-on-surface); }
+.card-head .hint { font-size: 11.5px; color: var(--md-on-surface-variant); }
+.card-body { padding: 0 18px 16px; }
+.card-alert { border-color: rgba(242, 184, 181, 0.45); background: var(--md-surface-container-low); }
+
+.metrics { gap: 14px; }
+.metric {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-weak);
+  border-radius: 20px;
+  padding: 14px 16px 12px; gap: 3px;
+}
+.metric .label { font-size: 12px; color: var(--md-on-surface-variant); }
+.metric .value { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.25; }
+.metric .note { font-size: 11.5px; color: var(--md-on-surface-variant); }
+
+/* ----------------------------------------------------------------- 按钮 */
+.btn {
+  height: 34px; padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline);
+  background: transparent;
+  color: var(--md-primary);
+  font-family: var(--kd-font-family);
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.2px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 140ms cubic-bezier(.2, 0, 0, 1), border-color 140ms, box-shadow 140ms, transform 80ms;
+}
+.btn:hover { background: var(--md-state-hover); border-color: var(--md-primary); }
+.btn:active { background: var(--md-state-press); transform: scale(0.98); }
+.btn:disabled { opacity: 0.38; transform: none; }
+.btn.primary {
+  background: var(--md-primary); color: var(--md-on-primary);
+  border-color: transparent; font-weight: 650;
+}
+.btn.primary:hover { background: var(--md-primary); filter: brightness(1.06); box-shadow: var(--kd-shadow-sm); }
+.btn.primary:active { filter: brightness(0.96); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--md-state-hover); border-color: transparent; }
+.btn.sm { height: 30px; padding: 0 12px; font-size: 12px; }
+.btn.danger { color: var(--md-error); border-color: var(--md-outline); }
+.btn.danger:hover { background: var(--err-bg); color: var(--err); border-color: transparent; }
+
+.mini-btn {
+  width: 26px; height: 26px; border-radius: 999px;
+  color: var(--md-on-surface-variant);
+  transition: background 120ms, color 120ms;
+}
+.mini-btn:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.mini-btn.wide { width: auto; padding: 0 9px; border-radius: 999px; }
+.mini-btn.danger:hover { background: var(--err-bg); color: var(--err); }
+
+/* ----------------------------------------------------------------- 表单 */
+input[type=text], input[type=password], input[type=number], select, textarea {
+  height: 36px; padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--md-outline);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  font-family: var(--kd-font-family); font-size: 13px;
+  transition: border-color 140ms, box-shadow 140ms, background 140ms;
+}
+textarea { padding: 9px 12px; border-radius: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.55; }
+input[type=text]:hover, input[type=password]:hover, input[type=number]:hover, select:hover, textarea:hover {
+  border-color: var(--md-on-surface-variant);
+}
+input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus, textarea:focus {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 1px var(--md-primary);
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--kd-color-text-tertiary); }
+.field label { font-size: 12px; font-weight: 600; color: var(--md-on-surface-variant); letter-spacing: 0.1px; }
+.field .desc, .desc { font-size: 11.5px; color: var(--kd-color-text-tertiary); line-height: 1.55; }
+.field { gap: 6px; }
+
+/* M3 Switch：44×24 轨道、选中放大滑块、主色轨道 */
+.switch .track {
+  width: 44px; height: 24px; border-radius: 999px;
+  background: var(--md-surface-container-highest);
+  border: 2px solid var(--md-outline);
+  transition: background 160ms cubic-bezier(.2, 0, 0, 1), border-color 160ms;
+}
+.switch .track::after {
+  top: 2px; left: 2px; width: 16px; height: 16px;
+  background: var(--md-outline);
+  transition: transform 180ms cubic-bezier(.2, 0, 0, 1), width 180ms, height 180ms, top 180ms, left 180ms, background 180ms;
+}
+.switch input:checked + .track { background: var(--md-primary); border-color: var(--md-primary); }
+.switch input:checked + .track::after {
+  width: 20px; height: 20px; top: 0; left: 0;
+  transform: translateX(20px);
+  background: var(--md-on-primary);
+}
+
+/* ----------------------------------------------------------------- 芯片 / 标签 */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 2px 9px; border-radius: 8px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.2px; line-height: 1.6;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+.tag.ok { background: var(--md-ok-container); color: var(--md-ok); }
+.tag.err { background: var(--md-err-container); color: var(--err); }
+.tag.warn { background: var(--md-warn-container); color: var(--md-warn); }
+.tag.brand { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.pill {
+  border: 0; padding: 3px 10px; border-radius: 999px;
+  background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
+  font-size: 11px; font-weight: 600;
+}
+.pill.on { background: var(--md-ok-container); color: var(--md-ok); }
+.log-tabs { gap: 8px; padding: 0 18px 12px; }
+.log-tab {
+  padding: 6px 14px; border-radius: 999px; border: 0;
+  background: transparent; color: var(--md-on-surface-variant);
+  font-size: 12px; font-weight: 600;
+  transition: background 140ms, color 140ms;
+}
+.log-tab:hover { background: var(--md-state-hover); border-color: transparent; }
+.log-tab.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.day-chip { border-radius: 999px; }
+
+/* ----------------------------------------------------------------- 表格 */
+.table-wrap { border-radius: 0 0 20px 20px; max-height: 480px; }
+table.grid thead th {
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--md-outline-weak);
+}
+table.grid tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--md-outline-weak);
+  font-size: 12.5px;
+}
+table.grid tbody tr:hover td { background: var(--md-state-hover); }
+table.grid tbody tr.selected td { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+table.grid th:last-child, table.grid td:last-child { padding-right: 20px; }
+.cell-muted { color: var(--md-on-surface-variant); }
+
+/* ----------------------------------------------------------------- 版本卡 / 接入地址 / 引导 */
+.ver-card { background: var(--md-surface-container); }
+.ver-name { font-weight: 700; font-size: 14px; }
+.ver-cur { color: var(--md-on-surface-variant); font-size: 12px; }
+.ver-sub { color: var(--md-on-surface-variant); }
+.ver-badge {
+  border-radius: 8px; padding: 2px 9px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;
+  background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
+}
+.ver-badge.muted { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); }
+.ver-badge.ok { background: var(--md-ok-container); color: var(--md-ok); }
+.ver-badge.info { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.ver-badge.warn { background: var(--err-bg); color: var(--err); }
+
+.url-bar { padding: 14px 18px; gap: 14px; }
+.url-bar-label { font-size: 12px; font-weight: 600; color: var(--md-on-surface-variant); }
+.url-bar-value { font-family: var(--mono); font-size: 12.5px; color: var(--md-primary); }
+.url-bar .btn { height: 32px; }
+
+.onb {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(208, 188, 255, 0.20), transparent 55%),
+    var(--md-surface-container);
+}
+.onb-body { padding: 16px 18px 16px; }
+.onb-head h3 { font-size: 14.5px; font-weight: 700; }
+.onb-steps { gap: 8px; }
+.onb-step {
+  padding: 9px 12px; border-radius: 16px;
+  border: 1px solid transparent;
+  background: var(--md-surface-container-high);
+  transition: background 140ms;
+}
+.onb-step:hover { background: var(--md-surface-container-highest); }
+.onb-idx {
+  flex: 0 0 24px; width: 24px; height: 24px; line-height: 24px;
+  background: var(--md-primary); color: var(--md-on-primary);
+  font-family: var(--kd-font-family); font-size: 12px; font-weight: 700;
+}
+.onb-title { flex-basis: 124px; font-size: 13px; font-weight: 650; }
+.onb-desc { font-size: 12px; color: var(--md-on-surface-variant); }
+
+/* ----------------------------------------------------------------- 弹窗 / Toast */
+.modal-mask { background: var(--md-scrim); backdrop-filter: blur(6px); }
+.modal {
+  border: 0; border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--kd-shadow-lg);
+  overflow: hidden;
+}
+.modal-head { padding: 22px 24px 10px; }
+.modal-head h2 { font-size: 17px; font-weight: 700; letter-spacing: 0.1px; }
+.modal-body { padding: 4px 24px 16px; font-size: 13px; line-height: 1.65; color: var(--md-on-surface-variant); }
+.modal-foot { padding: 0 24px 20px; gap: 10px; }
+.modal-summary { color: var(--md-on-surface-variant); }
+
+.toast {
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  border: 0; border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: var(--kd-shadow-md);
+  font-size: 12.5px;
+}
+.toast.ok { border-left: 4px solid #8BD17C; }
+.toast.err { border-left: 4px solid #FFB4AB; }
+.toast.info { border-left: 4px solid var(--md-primary); }
+.toast-stack { gap: 10px; }
+
+/* ----------------------------------------------------------------- 日志 / 代码块 / 自定义供应商条目 */
+.log-box {
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-weak);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.mono-block, .modal-body pre, .transcript {
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-weak);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.mono-block { margin-top: 10px; }
+.inline-status { border-radius: 12px; padding: 8px 12px; }
+.custom-item {
+  background: var(--md-surface-container);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  transition: background 140ms;
+}
+.custom-item:hover { background: var(--md-surface-container-high); }
+.custom-pid, .custom-url { font-family: var(--mono); color: var(--md-on-surface-variant); }
+
+/* 路由链 / 结果行等细粒度列表跟随圆角与色调 */
+.chain-item, .rule-item, .result-row, .activity-row { border-radius: 14px; }
+.chain-item:hover, .rule-item:hover, .activity-row:hover { background: var(--md-state-hover); }
+.kv-grid { gap: 10px 16px; }
+.kv-key { color: var(--md-on-surface-variant); }
+.inline-status.ok { background: var(--md-ok-container); }
+.inline-status.err { background: var(--md-err-container); }
+.inline-status.warn { background: var(--md-warn-container); }
+.inline-status.muted { background: var(--md-surface-container-high); }

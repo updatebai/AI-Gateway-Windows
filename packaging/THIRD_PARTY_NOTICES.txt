@@ -1,0 +1,118 @@
+AI Gateway 1.10.0（aigw-desktop 二创版）第三方组件与许可声明
+==========================================================
+
+一、来源
+- 本程序基于 AI Gateway（Windows 版）修改而来：https://github.com/Squemadylan/AI-Gateway （commit b55d5a0）。
+  该仓库未附带 LICENSE 文件（默认保留所有权利）；本二创版仅用于个人学习与研究，分发或商用前请自行取得原作者许可。
+- core 模块上游为 Android-AI-gateway：https://github.com/alarmedvine/Android-AI-gateway
+  MIT License（Copyright (c) 2026 夕白），并附有“使用声明”：仅供个人学习、研究与自用，
+  禁止商业用途、二次分发牟利、批量账号运营、绕过上游计费/额度等。完整文本见上游仓库 LICENSE 文件。
+- 1.2.0 新增的 62 家预设「可反代」API 供应商清单（供应商 id、名称、baseUrl、模型 id）抽取自
+  dsh-our-free-model：https://github.com/Ebony-Vinyl/dsh-our-free-model （MIT License，Copyright (c) 2026 Ebony-Vinyl）
+  的 src/providers/registry.json（其模型目录部分参考 models.dev，MIT）。只包含公开的端点与模型标识，不含任何 Key 或凭据。
+
+二、本版本的改动（1.1.0 → 1.10.0）
+【1.1.0】
+1. 移除网关入站请求体的 8MB 上限：/v1/chat/completions、/v1/images/generations、/v1/audio/transcriptions
+   不再返回 413 payload_too_large（“请求体超过网关 8MB 上限”已删除）。
+2. 移除在线更新检查与“强制更新”闸门：不再请求原作者更新源、不再读写 .update-gate.json，
+   旧版本遗留的闸门文件也不会再生效。
+3. 本地管理 API（/ui/*）增加 Host / Origin 同源校验：拒绝 Host 不是本机监听地址、
+   或 Origin 不是管理台自身来源的跨站请求。
+4. 打包时保留全部第三方许可与声明（不再删除 runtime\legal 等文件）。
+【1.2.0】
+5. 下线内置 ChatGPT 与 Antigravity 供应商：不再登记（界面/模型目录/路由不再出现），
+   启动时清理旧数据目录里这两家的残留账号。
+6. 新增 62 家预设「可反代」API 供应商（OpenAI 兼容、官方端点 + 用户自己的 API Key），
+   写入「自定义供应商」（apiKeys 为空），填 Key 即用；未填 Key 的预设不进模型目录。
+7. 自定义供应商增删改后立即失效模型目录快照；概览引导文案同步更新。
+【1.3.0】
+8. 彻底移除界面上的更新检查入口（版本卡只显示「自用版 · 纯自用构建 · 不检查更新」）。
+9. 隐私脱敏加固（移植自 Android 上游）：哈希派生占位符、详细日志脱敏、身份证/银行卡/手机号规则。
+10. 外站网页（非回环 Origin）不能用「免 Key」调用本机网关；无 Origin 的脚本/SDK 与回环源网页不受影响。
+11. 安装器在「访问被拒绝」时给出可操作提示，并可一键改用默认目录重试。
+【1.4.0】
+12. 界面采用 Material Design 3 主题（web/dist/md3-theme.css，纯 CSS、离线可用）。
+13. 安装器默认装到 D:\AI Gateway（D 盘可用时；应用同名文件夹），已装过则沿用原目录覆盖升级，
+    覆盖前清理旧版本应用文件（不删用户数据）。
+【1.5.0】
+14. 新增内置 Qoder / Qoder 中国版：浏览器设备码登录 + 客户端 WASM（qoder-auth-wasm.wasm）加密推理端点。
+【1.5.1】
+15. Qoder 额度查询（/sash/api/v2/me/usage）；登录/删号/启停账号后模型目录快照立即失效。
+【1.6.0】
+16. Qoder / Qoder 中国版新增每日积分领取（签到）：GET /sash/api/v1/me/campaigns 列出活动，
+    对 CLAIM_BENEFIT + CLAIMABLE 的活动 POST …/campaigns/{id}/claim（空请求体）；request 头带
+    Cosy-ClientType: 10 与设备身份对（Cosy-MachineToken / Cosy-MachineType，取自本机 Qoder 桌面端的
+    umid-cache.json 或旧版 machine_token.json，读不到则不带头）。活动每日 10:00（UTC+8）刷新。
+    该能力已接入现有「一键签到」与每日 10:00 自动签到任务系统（ProviderCapability.CHECKIN）。
+17. 新增内置豆包（Doubao，www.doubao.com）：网页 Cookie 粘贴导入（authKind=NONE → 「导入凭证」，
+    支持纯 sessionid / 整段 Cookie / JSON）；对话走 POST /samantha/chat/completion（sent_event 请求体，
+    响应 SSE 转 OpenAI chunk，支持流式与非流式）；模型 doubao / doubao-think / doubao-expert / doubao-pro；
+    额度刷新（CREDIT_REFRESH）实际为 Cookie 有效性检查（POST /passport/account/info/v2），
+    不返回额度数字（known=false）。协议参考 doubao2api 与 doubao-free-api（仅取材公开的端点与字段）。
+【1.7.0】
+19. 豆包改为「应用内浏览器登录窗口」：供应商页点「登录」后由桌面外壳（WebView2）打开
+    https://www.doubao.com/chat/ 官方登录页（支持手机号验证码 / 豆包 App 扫码），登录完成后外壳读取
+    该站点 Cookie（sessionid 等）回传给网关并自动建号；不再以「粘贴凭证」作为默认入口。
+20. 新增内置 Kiro（AWS Kiro IDE，kiro.dev）供应商：浏览器 PKCE 授权登录（登录页
+    https://app.kiro.dev/signin，本地回环 http://localhost:3128/oauth/callback 接收回调，网页授权换 token
+    https://prod.us-east-1.auth.desktop.kiro.dev/oauth/token，续期 /refreshToken；可选 GitHub / Google）；
+    对话 POST https://q.us-east-1.amazonaws.com/generateAssistantResponse（AWS Event Stream 二进制流解码为
+    OpenAI SSE，支持正文 / reasoning_content / tool_calls），模型目录
+    GET https://management.us-east-1.kiro.dev/List-Available-Models，额度
+    GET https://codewhisperer.us-east-1.amazonaws.com/getUsageLimits（CREDIT 额度含 ACTIVE 试用）；
+    也兼容粘贴 ~/.aws/sso/cache/kiro-auth-token.json 导入。
+21. 账号页点账号昵称可展开完整资料（完整昵称、UID、供应商、状态、余额、说明、失败原因、启用状态、优先级），
+    解决「说明」列在 6 列固定表格里被省略号截断、展示不全的问题。
+【1.8.0】
+22. 代理：网关里没有配置显式代理（代理配置为空）时，跟随 Windows 系统代理（读取
+    HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings 的 ProxyEnable / ProxyServer，
+    缓存 30 秒）。显式代理配置存在时仍以网关配置的路由白名单为准。效果：开着 Clash 等系统代理时，
+    Kiro 的模型目录随出口地区下发——海外出口返回完整 8 个模型（auto、claude-sonnet-4.5、
+    claude-haiku-4.5、deepseek-3.2、minimax-m2.5、minimax-m2.1、glm-5、qwen3-coder-next），
+    中国大陆直连只有 5 个开源模型且 Claude 调用返回 429。
+23. 供应商页「能力」列标签改为可点击执行：额度刷新（只刷该供应商账号并弹窗列结果）、签到
+    （/ui/checkin/all 支持 providerId 过滤）、任务（新增 GET /ui/tasks、POST /ui/tasks/run，
+    展示各账号成长任务并可一键领取/推进）、积分账单（新增 GET /ui/points，展示积分流水）。
+24. 豆包「额度刷新」为 Cookie 有效性检查：Cookie 有效但无额度数字的账号在结果里按「有效」信息态展示，
+    不再计入失败。
+【1.9.0】
+25. 模型目录（/ui/models 与「模型目录」页）新增「思考档位」列与上下文窗口：
+    - Qoder / Qoder 中国版：带 efforts（官方目录 thinking_config 的档位表，如 xhigh/low/medium）、
+      default_effort、supports_disable（可 none 关闭思考）；
+    - Kiro：解析 List-Available-Models 的 additionalModelRequestFieldsSchema（reasoning.effort /
+      output_config.effort 的 enum），带 efforts / default_effort；
+    - WorkBuddy / Loomy / 豆包：标「支持思考」（按模型档位，无参数可调）。
+26. Qoder 的 reasoning_effort 按官方白名单（none/low/medium/high/xhigh/max，别名 disabled/off → none）过滤，
+    表外值忽略；Kiro 在模型 schema 声明了 effort 枚举时把 reasoning_effort 映射为
+    additionalModelRequestFields[<path>].effort（当前免费目录无 schema，收到 reasoning_effort 时忽略不发）。
+27. 原版的内置供应商登录（Trae / Loomy / WorkBuddy / 小浣熊）、自动签到、请求净化（RequestSanitizer）
+    等模块保持原样，未做上述之外的改动。
+【1.10.0】
+28. 「运行日志」页新增「清空日志」按钮（POST /ui/logs/clear，清空内存环形缓冲与落盘的 logs/requests.json），
+    返回清空后的水位 nextSince，界面增量游标无缝接续。
+29. 新增「额度中心」页（GET /ui/quota、GET /ui/quota/detail?providerId=&uid=）：
+    - 指标卡（剩余额度合计 / 今日消耗 / 近 7 天消耗 / 今日余额变动）与逐账号余额卡片（点击切换）；
+    - 额度包明细（limit / used / remain / 分组 / 过期 / 仅限模型）：Qoder 与 Kiro 新增 creditPacks；
+    - 上游积分流水（小浣熊 pointsBills）、本地消耗记录（调用记录里上游回报的 pointsConsumed）、
+      最近积分消耗与按模型消耗排行；
+    - 新增持久化「余额变动账本」QuotaChangeLog（quota/changes.json）：每次额度刷新 / 对话后补刷 /
+      签到任务后刷新 / 对话计费回报时对比上一次已知余额，记录 before / after / 差值 / 原因。
+30. 测试：RequestLog 清空与水位、QuotaChangeLog 持久化与容量、余额变动挂钩、Qoder/Kiro 额度包解析。
+
+三、随包分发的第三方组件
+- Gson 2.11.0 — Apache License 2.0（Copyright Google Inc.）
+- NanoHTTPD 2.3.1 — BSD 3-Clause License（Copyright (c) 2012-2013 Paul S. Hawke,
+  2001, 2005-2013 Jarno Elonen, 2010 Konstantinos Togias）
+- Kotlin stdlib 2.1.0、JetBrains annotations 13.0 — Apache License 2.0（Copyright JetBrains s.r.o.）
+- error_prone_annotations 2.27.0 — Apache License 2.0（Copyright Google Inc.）
+- OpenJDK 17 精简运行时（jlink，Eclipse Temurin 17.0.21.1+2）— GPLv2 with Classpath Exception；
+  完整声明与许可文本随包位于 runtime\legal\ 目录
+- WebView2 SDK 托管封装（Microsoft.Web.WebView2.Core.dll / Microsoft.Web.WebView2.WinForms.dll /
+  WebView2Loader.dll）— Microsoft 专有许可（沿用原仓库 shell\lib 目录中的文件）
+- Chicory（com.dylibso.chicory:runtime / wasm 1.7.5）— Apache License 2.0（Copyright Dylibso, Inc.）
+- qoder-auth-wasm.wasm（Qoder 客户端内嵌 WASM，用于加密推理请求）— 取自 dsh-our-free-model vendor/channel-pack（MIT，Copyright (c) 2026 Ebony-Vinyl）；
+  该仓库 LICENSES/PROVENANCE.md 注明此 WASM 由上游客户端文件沿用、分发依据未决，本构建仅限个人学习自用
+- 预设供应商清单数据 — dsh-our-free-model（MIT License，Copyright (c) 2026 Ebony-Vinyl）
+- 安装器 / 卸载器（uninstall.exe、AI-Gateway-Setup-*.exe）由 packaging\Setup.cs 编译，
+  运行依赖 Windows 自带的 .NET Framework 4.x
